@@ -1,7 +1,7 @@
 export const PACES = ["relaxed", "brisk", "demo"] as const;
 export type Pace = (typeof PACES)[number];
 
-const DEFAULT_MODEL = "anthropic/claude-haiku-5.5";
+const DEFAULT_MODEL = "openai/gpt-5-mini";
 const DEFAULT_API_URL = "https://api.photon.codes";
 
 export interface PhotonSettings {
