@@ -11,8 +11,8 @@
   "scripts": {
     "dev": "nitro dev",
     "build": "nitro build",
-    "start": "node .output/server/index.mjs",
-    "play": "node --env-file-if-exists=.env.local src/play.ts",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "play": "node --env-file-if-exists=.env --env-file-if-exists=.env.local src/play.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json"
   },
