@@ -35,6 +35,12 @@ test("scheduleLegs keeps relaxed trips out of the night and in order", () => {
   });
 });
 
+test("the first leg comes soon after setting off, whatever the pace", () => {
+  const departure = new Date("2026-12-12T01:00:00Z");
+  const first = scheduleLegs(departure, "relaxed", "Asia/Tokyo", () => 1)[0]!;
+  assert.equal(first.getTime() - departure.getTime(), 45 * 60_000);
+});
+
 test("scheduleLegs in demo pace fits in a few minutes and ignores the night", () => {
   const times = scheduleLegs(new Date("2026-12-11T15:00:00Z"), "demo", "Asia/Tokyo", () => 0.5);
   assert.equal(times.length, 6);

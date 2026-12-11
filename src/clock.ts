@@ -105,15 +105,16 @@ export function describeLocalTime(at: Date, timeZone: string): string {
 
 interface PaceProfile {
   legs: number;
+  firstLeg: [min: number, max: number];
   gap: [min: number, max: number];
   sleeps: boolean;
   restAtHome: number;
 }
 
 export const PACE_PROFILES: Record<Pace, PaceProfile> = {
-  relaxed: { legs: 10, gap: [2.5 * HOUR, 5 * HOUR], sleeps: true, restAtHome: 20 * HOUR },
-  brisk: { legs: 7, gap: [35 * MINUTE, 75 * MINUTE], sleeps: true, restAtHome: 3 * HOUR },
-  demo: { legs: 6, gap: [70_000, 130_000], sleeps: false, restAtHome: 4 * MINUTE },
+  relaxed: { legs: 10, firstLeg: [20 * MINUTE, 45 * MINUTE], gap: [2.5 * HOUR, 5 * HOUR], sleeps: true, restAtHome: 20 * HOUR },
+  brisk: { legs: 7, firstLeg: [10 * MINUTE, 20 * MINUTE], gap: [35 * MINUTE, 75 * MINUTE], sleeps: true, restAtHome: 3 * HOUR },
+  demo: { legs: 6, firstLeg: [45_000, 75_000], gap: [70_000, 130_000], sleeps: false, restAtHome: 4 * MINUTE },
 };
 
 export function sleepsAt(at: Date, pace: Pace, timeZone: string): boolean {
@@ -121,11 +122,12 @@ export function sleepsAt(at: Date, pace: Pace, timeZone: string): boolean {
 }
 
 export function scheduleLegs(departure: Date, pace: Pace, timeZone: string, random: () => number): Date[] {
-  const { legs, gap, sleeps } = PACE_PROFILES[pace];
+  const { legs, firstLeg, gap, sleeps } = PACE_PROFILES[pace];
   const times: Date[] = [];
   let cursor = departure;
   for (let index = 0; index < legs; index++) {
-    let next = new Date(cursor.getTime() + gap[0] + random() * (gap[1] - gap[0]));
+    const [min, max] = index === 0 ? firstLeg : gap;
+    let next = new Date(cursor.getTime() + min + random() * (max - min));
     if (sleeps && isNight(next, timeZone)) {
       next = new Date(nextMorning(next, timeZone).getTime() + random() * 45 * MINUTE);
     }
