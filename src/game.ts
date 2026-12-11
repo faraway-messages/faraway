@@ -15,8 +15,11 @@ import {
 import type { HomeTurn, Homecoming, Letter, RoadTurn, Traveler, TripPlan } from "./story/schemas.ts";
 
 const QUIET_TRIPS_BEFORE_WAITING = 2;
+const PICTURES_PER_TRIP = 5;
 
 export type Ready = Player & { traveler: Traveler };
+
+export type Camera = "ready" | "later" | "none";
 
 export function newPlayer(first: Inbound, timeZone: string, now: Date): Player {
   return {
@@ -126,6 +129,16 @@ export function applyRoadTurn(player: Player, turn: RoadTurn, messages: readonly
   ]);
 }
 
+export function camera(player: Player, postcards: boolean): Camera {
+  if (!postcards) return "none";
+  return player.trip && player.trip.pictures < PICTURES_PER_TRIP ? "ready" : "later";
+}
+
+export function notePicture(player: Player, picture: string, now: Date): Player {
+  const trip = player.trip && { ...player.trip, pictures: player.trip.pictures + 1 };
+  return remember({ ...player, trip }, lines("traveler", [`[sent a picture: ${picture}]`], now));
+}
+
 export function beginTrip(player: Player, plan: TripPlan, times: readonly Date[]): Player {
   const legs = plan.legs.slice(0, times.length);
   const trip: Trip = {
@@ -134,6 +147,7 @@ export function beginTrip(player: Player, plan: TripPlan, times: readonly Date[]
     times: times.slice(0, legs.length).map((time) => time.toISOString()),
     delivered: 0,
     playerSpoke: false,
+    pictures: 0,
   };
   return { ...player, trip, trips: player.trips + 1 };
 }

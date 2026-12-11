@@ -60,7 +60,7 @@ export const Letter = z.object({
   picture: z
     .string()
     .nullable()
-    .describe("Only when the leg has a postcard: one sentence for an illustrator describing the scene, light and style, including the traveler. Null otherwise."),
+    .describe("Only when the instructions ask for a picture: one sentence for an illustrator describing the scene, light and style, including the traveler. Null otherwise."),
 });
 export type Letter = z.infer<typeof Letter>;
 
@@ -75,5 +75,9 @@ export const RoadTurn = z.object({
     .string()
     .nullable()
     .describe("A suggestion from the player that the traveler means to follow later in the trip, or null."),
+  picture: z
+    .string()
+    .nullable()
+    .describe("Only when the instructions allow a picture and the player asks for one: one sentence for an illustrator describing the scene, light and style, including the traveler. Null otherwise."),
 });
 export type RoadTurn = z.infer<typeof RoadTurn>;

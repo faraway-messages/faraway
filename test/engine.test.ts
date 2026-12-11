@@ -5,7 +5,7 @@ import type { Pace } from "../src/env.ts";
 import type { Inbound } from "../src/inbound.ts";
 import type { Player } from "../src/state.ts";
 
-function game(pace: Pace, start: string) {
+function game(pace: Pace, start: string, { postcards = false } = {}) {
   const log: string[] = [];
   let clock = new Date(start);
   let sent = 0;
@@ -60,13 +60,14 @@ function game(pace: Pace, start: string) {
         ? { bubbles: ["Home!"], picture: null, memory: "The kites sang." }
         : { bubbles: [`At place ${context.index}.`], picture: null };
     },
-    async replyOnRoad() {
+    async replyOnRoad(_player, _trip, messages) {
       log.push("road");
-      return { bubbles: ["Still walking."], wish: "find a lake" };
+      const asked = messages.some((message) => message.text.includes("photo"));
+      return { bubbles: ["Still walking."], wish: "find a lake", picture: asked ? "a lake at dusk" : null };
     },
   };
   const runtime: Runtime = {
-    settings: { pace, timeZone: "Asia/Tokyo", postcards: false },
+    settings: { pace, timeZone: "Asia/Tokyo", postcards },
     now: () => clock,
     random: () => 0.5,
     story,
@@ -77,8 +78,8 @@ function game(pace: Pace, start: string) {
       async deliver(_to, bubbles, key) {
         log.push(`send ${key}: ${bubbles.join(" / ")}`);
       },
-      async postcard() {
-        log.push("postcard");
+      async postcard(_to, prompt, key) {
+        log.push(`postcard ${key}: ${prompt}`);
       },
     },
   };
@@ -145,6 +146,29 @@ test("texts wait while the traveler is out of signal and are answered at the nex
   await play.text("what do you see?");
   assert.deepEqual(play.log.slice(-2), ["road", "send msg-1:6: Still walking."]);
   assert.deepEqual(play.player.wishes, ["find a lake"]);
+});
+
+test("on the road the traveler sends a photo when asked, up to five a trip", async () => {
+  const play = game("demo", "2026-12-12T01:00:00Z", { postcards: true });
+  await play.text("hello");
+  await play.text("go");
+  await play.wake();
+
+  await play.text("send me a photo");
+  assert.deepEqual(play.log.slice(-2), ["send msg-1:4: Still walking.", "postcard msg-1:4:postcard: a lake at dusk"]);
+  assert.equal(play.player.chat.at(-1)?.text, "[sent a picture: a lake at dusk]");
+
+  for (let ask = 0; ask < 6; ask++) await play.text("another photo please");
+  assert.equal(play.log.filter((entry) => entry.startsWith("postcard")).length, 5);
+});
+
+test("without a postcard model the traveler never sends a picture", async () => {
+  const play = game("demo", "2026-12-12T01:00:00Z");
+  await play.text("hello");
+  await play.text("go");
+  await play.wake();
+  await play.text("send me a photo");
+  assert.equal(play.log.some((entry) => entry.startsWith("postcard")), false);
 });
 
 test("coming home brings a souvenir and a memory", async () => {

@@ -19,6 +19,7 @@ export interface Trip {
   times: string[];
   delivered: number;
   playerSpoke: boolean;
+  pictures: number;
 }
 
 export interface Player {

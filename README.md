@@ -16,7 +16,7 @@ Every setting is optional. Photon asks for them when you deploy, and you can cha
 | `TRAVELER` | Who the traveler is, in your own words. Empty means each player meets someone new. |
 | `PACE` | `relaxed` (a trip takes about two days), `brisk` (an afternoon) or `demo` (about ten minutes, for trying it out). Default `relaxed`. |
 | `TIMEZONE` | Your IANA time zone, such as `America/Los_Angeles`, so the traveler sleeps when you do. Empty guesses it from your phone number's country code. |
-| `POSTCARD_MODEL` | An [AI Gateway image model](https://vercel.com/ai-gateway/models), such as `bfl/flux-3-image-klein`, to send a picture postcard once or twice a trip (about one cent each). Empty sends text only. |
+| `POSTCARD_MODEL` | An [AI Gateway image model](https://vercel.com/ai-gateway/models?type=image), such as `recraft/recraft-v4.1-flash`, for pictures from the road: a postcard or two each trip, and a photo whenever a player asks for one, up to five pictures a trip (about one cent each). Empty sends text only. |
 | `MODEL` | The language model, as an AI Gateway model ID. Default `openai/gpt-5-mini`. |
 | `AI_GATEWAY_API_KEY` | Only off Vercel: an [AI Gateway API key](https://vercel.com/docs/ai-gateway/authentication-and-byok). On Vercel, the deployment signs in to AI Gateway by itself. |
 | `OPENROUTER_API_KEY` | Optional. Sends model calls to [OpenRouter](https://openrouter.ai) instead, with `MODEL` as an OpenRouter model ID. Postcards still use AI Gateway. |

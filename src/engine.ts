@@ -5,15 +5,18 @@ import {
   applyLeg,
   applyRoadTurn,
   beginTrip,
+  camera,
   hasSignal,
   isReady,
   meetTraveler,
   newPlayer,
   nextWake,
+  notePicture,
   queueUnread,
   receive,
   takeTurn,
   unseen,
+  type Camera,
   type Ready,
 } from "./game.ts";
 import type { Inbound } from "./inbound.ts";
@@ -37,7 +40,7 @@ export interface Story {
   chatAtHome(
     player: Ready,
     messages: readonly Inbound[],
-    context: { localTime: string; justWoke: boolean; world: string | undefined },
+    context: { localTime: string; justWoke: boolean; world: string | undefined; camera: Camera },
   ): Promise<HomeTurn>;
   setOffAlone(player: Ready, context: { localTime: string }): Promise<HomeTurn>;
   planTrip(
@@ -47,9 +50,14 @@ export interface Story {
   writeLeg(
     player: Ready,
     trip: Trip,
-    context: { index: number; localTime: string; unread: readonly Inbound[] },
+    context: { index: number; localTime: string; unread: readonly Inbound[]; camera: Camera },
   ): Promise<Letter | Homecoming>;
-  replyOnRoad(player: Ready, trip: Trip, messages: readonly Inbound[], context: { localTime: string }): Promise<RoadTurn>;
+  replyOnRoad(
+    player: Ready,
+    trip: Trip,
+    messages: readonly Inbound[],
+    context: { localTime: string; camera: Camera },
+  ): Promise<RoadTurn>;
 }
 
 export interface Courier {
@@ -83,6 +91,12 @@ async function say(player: Player, bubbles: readonly string[], runtime: Runtime)
   const { player: next, turn } = takeTurn(player);
   await runtime.courier.deliver(conversation(player), bubbles, `${player.id}:${turn}`);
   return next;
+}
+
+async function snap(player: Player, picture: string | null, now: Date, runtime: Runtime): Promise<Player> {
+  if (!picture) return player;
+  await runtime.courier.postcard(conversation(player), picture, `${player.id}:${player.turn}:postcard`);
+  return notePicture(player, picture, now);
 }
 
 async function depart(player: Ready, now: Date, runtime: Runtime): Promise<Player> {
@@ -119,6 +133,7 @@ async function answerAtHome(
     localTime: localTime(player, now),
     justWoke,
     world: runtime.settings.world,
+    camera: camera(player, runtime.settings.postcards),
   });
   const spoken = await say(player, turn.bubbles, runtime);
   const updated = applyHomeTurn(spoken, turn, messages, now);
@@ -144,9 +159,10 @@ export async function onMessages(
   const trip = listening.trip;
   if (!trip) return answerAtHome(listening, fresh, now, false, runtime);
 
-  const turn = await runtime.story.replyOnRoad(listening, trip, fresh, { localTime: localTime(listening, now) });
+  const lens = camera(listening, runtime.settings.postcards);
+  const turn = await runtime.story.replyOnRoad(listening, trip, fresh, { localTime: localTime(listening, now), camera: lens });
   const spoken = await say(listening, turn.bubbles, runtime);
-  return applyRoadTurn(spoken, turn, fresh, now);
+  return snap(applyRoadTurn(spoken, turn, fresh, now), lens === "ready" ? turn.picture : null, now, runtime);
 }
 
 export async function onWake(player: Player, runtime: Runtime): Promise<Player> {
@@ -159,16 +175,15 @@ export async function onWake(player: Player, runtime: Runtime): Promise<Player> 
     if (!due || now < new Date(due)) return player;
     const unread = player.pending;
     await read(player, unread, runtime);
+    const lens = camera(player, runtime.settings.postcards);
     const letter = await runtime.story.writeLeg(player, trip, {
       index: trip.delivered,
       localTime: localTime(player, now),
       unread,
+      camera: lens,
     });
     const spoken = await say(player, letter.bubbles, runtime);
-    if (letter.picture) {
-      await runtime.courier.postcard(conversation(player), letter.picture, `${spoken.id}:${spoken.turn}:postcard`);
-    }
-    return applyLeg(spoken, letter, now);
+    return snap(applyLeg(spoken, letter, now), lens === "ready" ? letter.picture : null, now, runtime);
   }
 
   if (sleepsAt(now, runtime.settings.pace, player.timeZone)) return player;

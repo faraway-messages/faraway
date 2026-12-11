@@ -1,3 +1,4 @@
+import type { Camera } from "../game.ts";
 import type { Inbound } from "../inbound.ts";
 import type { Line, Player, Trip } from "../state.ts";
 import { think } from "./model.ts";
@@ -18,6 +19,16 @@ function rules(traveler: Traveler | null): string {
   ]
     .filter(Boolean)
     .join("\n\n");
+}
+
+function noPicture(camera: Camera): string {
+  return camera === "none"
+    ? "You can't send pictures at all: if the player asks for one, say so in a few words, in character, instead of describing a photo."
+    : "You can't send a picture right now: if the player asks for one, say so in a few words, in character, and promise one later.";
+}
+
+function photo(traveler: Traveler, offer: string): string {
+  return `${offer} write \`picture\`: one sentence for an illustrator showing the scene, with you in it (${traveler.look}). Your texts then go with the photo instead of describing it.`;
 }
 
 function said(messages: readonly Inbound[]): string {
@@ -72,7 +83,7 @@ export function meet(
 export function chatAtHome(
   player: Player & { traveler: Traveler },
   messages: readonly Inbound[],
-  context: { localTime: string; justWoke: boolean; world: string | undefined },
+  context: { localTime: string; justWoke: boolean; world: string | undefined; camera: Camera },
 ): Promise<HomeTurn> {
   return think(
     HomeTurn,
@@ -85,6 +96,7 @@ export function chatAtHome(
       background(player),
       `New texts from the player:\n${said(messages)}`,
       "Reply in character. Pack anything the player offers, even odd or abstract things. If they name a world, place or story universe for the next trip, take it. Set off only when they tell you to go or clearly finish packing; when you do, say goodbye, and tell them you will text from the road but can't read texts while asleep or out of signal.",
+      noPicture(context.camera),
     ]
       .filter(Boolean)
       .join("\n\n"),
@@ -139,7 +151,7 @@ function tripSoFar(trip: Trip, through: number): string {
 export function writeLeg(
   player: Player & { traveler: Traveler },
   trip: Trip,
-  context: { index: number; localTime: string; unread: readonly Inbound[] },
+  context: { index: number; localTime: string; unread: readonly Inbound[]; camera: Camera },
 ): Promise<Letter | Homecoming> {
   const leg = trip.plan.legs[context.index];
   if (!leg) throw new Error(`Trip ${trip.id} has no leg ${context.index}`);
@@ -162,7 +174,11 @@ export function writeLeg(
       last
         ? `You are home. Tell the player, give them the souvenir (${trip.plan.souvenir.name}: ${trip.plan.souvenir.story}) and say you'd love to go again. Write \`memory\` as one sentence about this trip.`
         : "Text the player what is happening right now.",
-      leg.postcard ? `Also write \`picture\`: the scene for an illustrator, with you in it (${player.traveler.look}).` : "Set `picture` to null.",
+      context.camera !== "ready"
+        ? `${noPicture(context.camera)} Set \`picture\` to null.`
+        : leg.postcard
+          ? photo(player.traveler, "This moment deserves a photo, so")
+          : `${photo(player.traveler, "If the player's texts ask for a photo or ask you to show them something,")} Otherwise set \`picture\` to null.`,
     ]
       .filter(Boolean)
       .join("\n\n"),
@@ -173,7 +189,7 @@ export function replyOnRoad(
   player: Player & { traveler: Traveler },
   trip: Trip,
   messages: readonly Inbound[],
-  context: { localTime: string },
+  context: { localTime: string; camera: Camera },
 ): Promise<RoadTurn> {
   const here = trip.plan.legs[Math.max(0, trip.delivered - 1)];
   const next = trip.plan.legs[trip.delivered];
@@ -188,6 +204,9 @@ export function replyOnRoad(
       `Recent texts:\n${transcript(player.chat)}`,
       `The player just texted you:\n${said(messages)}`,
       "Answer as yourself right now: what you see, what you are doing, how you feel. Keep it consistent with the trip so far. If they suggest something you'd like to do later, set `wish`.",
+      context.camera === "ready"
+        ? `${photo(player.traveler, "If the player asks for a photo or asks you to show them something,")} Otherwise set \`picture\` to null.`
+        : `${noPicture(context.camera)} Set \`picture\` to null.`,
     ]
       .filter(Boolean)
       .join("\n\n"),
