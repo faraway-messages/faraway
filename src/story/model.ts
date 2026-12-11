@@ -1,0 +1,32 @@
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { generateImage, generateText, Output, type LanguageModel } from "ai";
+import type { z } from "zod";
+import { gameSettings } from "../env.ts";
+
+function languageModel(): LanguageModel {
+  const { model, openRouterApiKey } = gameSettings();
+  if (openRouterApiKey) return createOpenRouter({ apiKey: openRouterApiKey })(model);
+  return model;
+}
+
+export async function think<T>(schema: z.ZodType<T>, instructions: string, prompt: string): Promise<T> {
+  const { output } = await generateText({
+    model: languageModel(),
+    instructions,
+    prompt,
+    output: Output.object({ schema }),
+  });
+  return output;
+}
+
+export interface Picture {
+  bytes: Uint8Array;
+  mediaType: string;
+}
+
+export async function paint(prompt: string): Promise<Picture | undefined> {
+  const { postcardModel } = gameSettings();
+  if (!postcardModel) return undefined;
+  const { image } = await generateImage({ model: postcardModel, prompt, aspectRatio: "4:3" });
+  return { bytes: image.uint8Array, mediaType: image.mediaType };
+}
