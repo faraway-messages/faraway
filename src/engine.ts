@@ -30,7 +30,10 @@ export interface Settings {
 }
 
 export interface Story {
-  meet(messages: readonly Inbound[], hints: { traveler?: string; world?: string; localTime: string }): Promise<Traveler>;
+  meet(
+    messages: readonly Inbound[],
+    hints: { traveler?: string; world?: string; localTime: string; bedtime: boolean },
+  ): Promise<Traveler>;
   chatAtHome(
     player: Ready,
     messages: readonly Inbound[],
@@ -99,6 +102,7 @@ async function welcome(player: Player, messages: readonly Inbound[], now: Date, 
     traveler: runtime.settings.traveler,
     world: runtime.settings.world,
     localTime: localTime(player, now),
+    bedtime: sleepsAt(now, runtime.settings.pace, player.timeZone),
   });
   const spoken = await say(heard, traveler.greeting, runtime);
   return meetTraveler(spoken, traveler, messages, now);

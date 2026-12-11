@@ -9,14 +9,24 @@ function languageModel(): LanguageModel {
   return model;
 }
 
+const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\u2060\uFEFF\uFFFC\uFFFD]/g;
+
+function tidy(value: unknown): unknown {
+  if (typeof value === "string") return value.replace(INVISIBLE, "").trim();
+  if (Array.isArray(value)) return value.map(tidy);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, tidy(item)]));
+  return value;
+}
+
 export async function think<T>(schema: z.ZodType<T>, instructions: string, prompt: string): Promise<T> {
   const { output } = await generateText({
     model: languageModel(),
     instructions,
     prompt,
     output: Output.object({ schema }),
+    providerOptions: { openai: { reasoningEffort: "low" } },
   });
-  return output;
+  return schema.parse(tidy(output));
 }
 
 export interface Picture {
