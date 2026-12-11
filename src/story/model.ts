@@ -37,9 +37,12 @@ export interface Picture {
   mediaType: string;
 }
 
-export async function paint(prompt: string): Promise<Picture | undefined> {
+export async function paint(scene: string): Promise<Picture | undefined> {
   const { postcardModel } = gameSettings();
   if (!postcardModel) return undefined;
-  const { image } = await generateImage({ model: postcardModel, prompt, aspectRatio: "4:3" });
+  const { image } = await generateImage({
+    model: postcardModel,
+    prompt: `A landscape travel postcard illustration with no text or lettering. ${scene}`,
+  });
   return { bytes: image.uint8Array, mediaType: image.mediaType };
 }
