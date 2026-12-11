@@ -1,10 +1,16 @@
 import { z } from "zod";
 
 const bubbles = z
-  .array(z.string().min(1).max(320))
+  .array(z.string().min(1).max(1500))
   .min(1)
   .max(3)
   .describe("One to three short text messages, sent one after another like real texting.");
+
+const writing = z
+  .string()
+  .max(4000)
+  .nullable()
+  .describe("When the player asks you to write something, such as code, a poem or a letter: the whole piece, with its line breaks and indentation and no markdown fences. It is sent as a text of its own after your other texts. Null otherwise.");
 
 export const Traveler = z.object({
   name: z.string().describe("A short, unusual, easy-to-say name."),
@@ -23,6 +29,7 @@ export type Traveler = z.infer<typeof Traveler>;
 
 export const HomeTurn = z.object({
   bubbles,
+  writing,
   pack: z.array(z.string()).describe("Items the player just gave the traveler to pack, as short noun phrases. Empty if none."),
   unpack: z.array(z.string()).describe("Items the player asked to take out of the bag. Empty if none."),
   world: z
@@ -57,6 +64,7 @@ export type TripPlan = z.infer<typeof TripPlan>;
 
 export const Letter = z.object({
   bubbles,
+  writing,
   picture: z
     .string()
     .nullable()
@@ -71,6 +79,7 @@ export type Homecoming = z.infer<typeof Homecoming>;
 
 export const RoadTurn = z.object({
   bubbles,
+  writing,
   wish: z
     .string()
     .nullable()

@@ -29,6 +29,7 @@ function game(pace: Pace, start: string, { postcards = false } = {}) {
       const texts = messages.map((message) => message.text);
       return {
         bubbles: ["Okay!"],
+        writing: null,
         pack: texts.filter((text) => text.startsWith("pack ")).map((text) => text.slice(5)),
         unpack: [],
         world: null,
@@ -37,7 +38,7 @@ function game(pace: Pace, start: string, { postcards = false } = {}) {
     },
     async setOffAlone() {
       log.push("alone");
-      return { bubbles: ["Off I go."], pack: ["map"], unpack: [], world: null, depart: true };
+      return { bubbles: ["Off I go."], writing: null, pack: ["map"], unpack: [], world: null, depart: true };
     },
     async planTrip(_player, context) {
       log.push(`plan:${context.slots.length}`);
@@ -57,13 +58,13 @@ function game(pace: Pace, start: string, { postcards = false } = {}) {
     async writeLeg(_player, trip, context) {
       log.push(`leg:${context.index}:unread=${context.unread.length}`);
       return context.index === trip.plan.legs.length - 1
-        ? { bubbles: ["Home!"], picture: null, memory: "The kites sang." }
-        : { bubbles: [`At place ${context.index}.`], picture: null };
+        ? { bubbles: ["Home!"], writing: null, picture: null, memory: "The kites sang." }
+        : { bubbles: [`At place ${context.index}.`], writing: null, picture: null };
     },
     async replyOnRoad(_player, _trip, messages) {
       log.push("road");
       const asked = messages.some((message) => message.text.includes("photo"));
-      return { bubbles: ["Still walking."], wish: "find a lake", picture: asked ? "a lake at dusk" : null };
+      return { bubbles: ["Still walking."], writing: null, wish: "find a lake", picture: asked ? "a lake at dusk" : null };
     },
   };
   const runtime: Runtime = {
