@@ -22,6 +22,7 @@ export interface Trip {
 }
 
 export interface Player {
+  id: string;
   spaceId: string;
   agentId: string;
   handle: string;

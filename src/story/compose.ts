@@ -46,7 +46,10 @@ function background(player: Player): string {
   ].join("\n\n");
 }
 
-export function meet(messages: readonly Inbound[], hints: { traveler?: string; world?: string }): Promise<Traveler> {
+export function meet(
+  messages: readonly Inbound[],
+  hints: { traveler?: string; world?: string; localTime: string },
+): Promise<Traveler> {
   return think(
     Traveler,
     rules(null),
@@ -55,7 +58,8 @@ export function meet(messages: readonly Inbound[], hints: { traveler?: string; w
       hints.traveler ? `The host of this game describes the traveler like this; follow it: ${hints.traveler}` : "Invent the traveler freely; avoid well-known characters.",
       hints.world ? `Trips will take place in this setting: ${hints.world}` : "",
       `Their first texts:\n${said(messages)}`,
-      "Detect the player's language from their texts; if it is unclear, use English.",
+      `It is ${hints.localTime} for the player. If that is late at night, the greeting says you are about to fall asleep and will talk in the morning.`,
+      "The greeting introduces you, says you are about to go travelling, and asks what you should pack. Detect the player's language from their texts; if it is unclear, use English.",
     ]
       .filter(Boolean)
       .join("\n\n"),
@@ -99,7 +103,7 @@ export function setOffAlone(player: Player & { traveler: Traveler }, context: { 
 
 export function planTrip(
   player: Player & { traveler: Traveler },
-  context: { slots: readonly string[]; world: string | undefined },
+  context: { slots: readonly string[]; world: string | undefined; postcards: boolean },
 ): Promise<TripPlan> {
   const setting = player.world ?? context.world;
   return think(
@@ -114,6 +118,10 @@ export function planTrip(
       background(player),
       `Plan exactly ${context.slots.length} legs, one for each of these moments, in order. Each moment is the player's local time when that leg's texts arrive, so match the time of day:\n${context.slots.map((slot, index) => `${index + 1}. ${slot}`).join("\n")}`,
       "The first leg is shortly after setting off. The last leg is arriving back home with the souvenir. Give the trip a small arc: wonder, a problem, a kindness, a surprise. Use at least two items from the bag in ways that matter.",
+      "Mark one or two legs `offline`: places with no signal, where the player's texts will wait. Give two or three legs a `question` for the player, such as which way to go or what to try.",
+      context.postcards
+        ? "Set `postcard` on the one or two legs with the most striking sights; the traveler sends a picture from there."
+        : "Set `postcard` to false on every leg.",
     ].join("\n\n"),
   );
 }

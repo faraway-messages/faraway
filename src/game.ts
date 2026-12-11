@@ -20,6 +20,7 @@ export type Ready = Player & { traveler: Traveler };
 
 export function newPlayer(first: Inbound, timeZone: string, now: Date): Player {
   return {
+    id: first.messageId,
     spaceId: first.spaceId,
     agentId: first.agentId,
     handle: first.handle,
@@ -47,7 +48,11 @@ export function isReady(player: Player): player is Ready {
 
 export function unseen(player: Player, batch: readonly Inbound[]): Inbound[] {
   const seen = new Set(player.seen);
-  return batch.filter((message) => !seen.has(message.messageId));
+  return batch.filter((message) => {
+    if (seen.has(message.messageId)) return false;
+    seen.add(message.messageId);
+    return true;
+  });
 }
 
 export function hasSignal(player: Player, now: Date, pace: Pace): boolean {
