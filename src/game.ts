@@ -19,7 +19,7 @@ const PICTURES_PER_TRIP = 5;
 
 export type Ready = Player & { traveler: Traveler };
 
-export type Camera = "ready" | "later" | "none";
+export type Camera = "ready" | "home" | "spent" | "none";
 
 export function newPlayer(first: Inbound, timeZone: string, now: Date): Player {
   return {
@@ -131,7 +131,8 @@ export function applyRoadTurn(player: Player, turn: RoadTurn, messages: readonly
 
 export function camera(player: Player, postcards: boolean): Camera {
   if (!postcards) return "none";
-  return player.trip && player.trip.pictures < PICTURES_PER_TRIP ? "ready" : "later";
+  if (!player.trip) return "home";
+  return player.trip.pictures < PICTURES_PER_TRIP ? "ready" : "spent";
 }
 
 export function notePicture(player: Player, picture: string, now: Date): Player {

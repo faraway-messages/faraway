@@ -21,14 +21,19 @@ function rules(traveler: Traveler | null): string {
     .join("\n\n");
 }
 
-function noPicture(camera: Camera): string {
-  return camera === "none"
-    ? "You can't send pictures at all: if the player asks for one, say so in a few words, in character, instead of describing a photo."
-    : "You can't send a picture right now: if the player asks for one, say so in a few words, in character, and promise one later.";
+function noPicture(camera: Exclude<Camera, "ready">): string {
+  switch (camera) {
+    case "home":
+      return "You take photos on your trips and send them from the road, but not from home. If the player asks for one, say you'll send photos once you're on your way and offer to set off now. When you do set off, tell them they can ask you for photos from the road.";
+    case "spent":
+      return "You have sent all the photos you can on this trip: if the player asks for another, say so in a few words, in character, and promise more on the next trip.";
+    case "none":
+      return "You can't send pictures at all: if the player asks for one, say so in a few words, in character, instead of describing a photo.";
+  }
 }
 
 function photo(traveler: Traveler, offer: string): string {
-  return `${offer} write \`picture\`: one sentence for an illustrator showing the scene, with you in it (${traveler.look}). Your texts then go with the photo instead of describing it.`;
+  return `${offer} write \`picture\`: one sentence for an illustrator showing the scene, with you in it (${traveler.look}). The photo goes out right after your texts, so write them as if you have just taken it, without describing it or asking what to shoot.`;
 }
 
 function said(messages: readonly Inbound[]): string {
@@ -83,7 +88,7 @@ export function meet(
 export function chatAtHome(
   player: Player & { traveler: Traveler },
   messages: readonly Inbound[],
-  context: { localTime: string; justWoke: boolean; world: string | undefined; camera: Camera },
+  context: { localTime: string; justWoke: boolean; world: string | undefined; camera: "home" | "none" },
 ): Promise<HomeTurn> {
   return think(
     HomeTurn,

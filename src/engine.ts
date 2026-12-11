@@ -40,7 +40,7 @@ export interface Story {
   chatAtHome(
     player: Ready,
     messages: readonly Inbound[],
-    context: { localTime: string; justWoke: boolean; world: string | undefined; camera: Camera },
+    context: { localTime: string; justWoke: boolean; world: string | undefined; camera: "home" | "none" },
   ): Promise<HomeTurn>;
   setOffAlone(player: Ready, context: { localTime: string }): Promise<HomeTurn>;
   planTrip(
@@ -133,7 +133,7 @@ async function answerAtHome(
     localTime: localTime(player, now),
     justWoke,
     world: runtime.settings.world,
-    camera: camera(player, runtime.settings.postcards),
+    camera: runtime.settings.postcards ? "home" : "none",
   });
   const spoken = await say(player, turn.bubbles, runtime);
   const updated = applyHomeTurn(spoken, turn, messages, now);
