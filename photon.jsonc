@@ -3,7 +3,7 @@
   "specVersion": 1,
   "compatibilityDate": "2026-10-13",
   "name": "faraway",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Faraway",
   "description": "A tiny traveler wanders a world you choose and texts you from the road in real time. Pack their bag, name the world, then wait for news over iMessage.",
   "icon": "./icon.svg",
