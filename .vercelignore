@@ -1,0 +1,8 @@
+.env
+.env.*
+.data
+.output
+.nitro
+.swc
+.workflow-data
+node_modules
