@@ -6,6 +6,9 @@ import { gameSettings } from "../env.ts";
 function languageModel(): LanguageModel {
   const { model, openRouterApiKey } = gameSettings();
   if (openRouterApiKey) return createOpenRouter({ apiKey: openRouterApiKey })(model);
+  if (!process.env.VERCEL && !process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) {
+    throw new Error("Set AI_GATEWAY_API_KEY or OPENROUTER_API_KEY: only deployments on Vercel sign in to AI Gateway by themselves.");
+  }
   return model;
 }
 
