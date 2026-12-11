@@ -8,14 +8,26 @@
   "engines": {
     "node": "24.x"
   },
+  "scripts": {
+    "dev": "nitro dev",
+    "build": "nitro build",
+    "start": "node .output/server/index.mjs",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
   "dependencies": {
     "@openrouter/ai-sdk-provider": "^3.1.0",
     "@photon-ai/api": "^0.12.0",
     "ai": "^7.1.4",
+    "hono": "^5.0.1",
+    "workflow": "^5.10.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "nitro": "^3.0.261211-rc",
+    "rolldown": "^1.5.0",
+    "rollup": "^4.70.2",
     "typescript": "^7.0.2"
   }
 }
