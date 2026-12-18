@@ -1,12 +1,18 @@
 import { Hono } from "hono";
 import { resumeHook, start } from "workflow/api";
 import { HookConflictError, HookNotFoundError } from "workflow/errors";
-import { allowedHandles, webhookSecret } from "./env.ts";
+import { allowedHandles, railwaySetupHint, webhookSecret } from "./env.ts";
 import { readWebhook, type Inbound } from "./inbound.ts";
+import { sendText } from "./photon.ts";
 import { inboxToken } from "./workflows/inbox.ts";
 import { traveler } from "./workflows/traveler.ts";
 
 async function route(message: Inbound): Promise<void> {
+  const setupHint = railwaySetupHint();
+  if (setupHint) {
+    await sendText(message, setupHint, `setup:${message.messageId}`);
+    return;
+  }
   const token = inboxToken(message.spaceId);
   for (let attempt = 0; attempt < 3; attempt++) {
     try {

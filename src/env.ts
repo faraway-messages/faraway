@@ -25,6 +25,12 @@ function optional(name: string): string | undefined {
   return value ? value : undefined;
 }
 
+export function railwaySetupHint(): string | undefined {
+  if (!optional("RAILWAY_PROJECT_ID") || process.env.VERCEL || optional("VERCEL_OIDC_TOKEN")) return;
+  if (optional("OPENROUTER_API_KEY") || optional("AI_GATEWAY_API_KEY")) return;
+  return "Faraway needs a model key. Set OPENROUTER_API_KEY or AI_GATEWAY_API_KEY in Railway service variables, then redeploy.";
+}
+
 function required(name: string): string {
   const value = optional(name);
   if (!value) throw new Error(`${name} is not set`);

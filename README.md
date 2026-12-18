@@ -8,7 +8,11 @@ Faraway runs on [Photon](https://photon.codes), which connects it to iMessage, a
 
 ## Make it yours
 
-Every setting is optional. Photon asks for them when you deploy, and you can change them later in your host's environment variables.
+Photon asks for these settings when you deploy. You can change them later in your host's environment variables.
+
+If you leave `OPENROUTER_API_KEY` blank on Vercel, Faraway uses your team's AI Gateway for the traveler's texts. The team needs a [valid payment method](https://vercel.com/docs/ai-gateway/getting-started) even for free credits. On Railway or locally, provide an OpenRouter or AI Gateway key.
+
+If neither key is set on Railway, the agent stays online and replies with a setup reminder. Add `OPENROUTER_API_KEY` or `AI_GATEWAY_API_KEY` in the Railway service variables and redeploy.
 
 | Variable | What it does |
 | --- | --- |
@@ -17,9 +21,9 @@ Every setting is optional. Photon asks for them when you deploy, and you can cha
 | `PACE` | `relaxed` (a trip takes about two days), `brisk` (an afternoon) or `demo` (about ten minutes, for trying it out). Default `relaxed`. |
 | `TIMEZONE` | Your IANA time zone, such as `America/Los_Angeles`, so the traveler sleeps when you do. Empty guesses it from your phone number's country code. |
 | `POSTCARD_MODEL` | An [AI Gateway image model](https://vercel.com/ai-gateway/models?type=image), such as `recraft/recraft-v4.1-flash`, for pictures from the road: a postcard or two each trip, and a photo whenever a player asks for one, up to five pictures a trip (about one cent each). Empty sends text only. |
-| `MODEL` | The language model, as an AI Gateway model ID. Default `openai/gpt-5-mini`. |
-| `AI_GATEWAY_API_KEY` | Only off Vercel: an [AI Gateway API key](https://vercel.com/docs/ai-gateway/authentication-and-byok). On Vercel, the deployment signs in to AI Gateway by itself. |
-| `OPENROUTER_API_KEY` | Optional. Sends model calls to [OpenRouter](https://openrouter.ai) instead, with `MODEL` as an OpenRouter model ID. Postcards still use AI Gateway. |
+| `MODEL` | The AI Gateway model that writes the traveler's texts, or an OpenRouter model if you set `OPENROUTER_API_KEY`. Default `openai/gpt-5-mini`. |
+| `AI_GATEWAY_API_KEY` | On Railway or locally, add an [AI Gateway key](https://vercel.com/docs/ai-gateway/authentication-and-byok) for postcards or if you don't use OpenRouter for texts. On Vercel, leave it blank to use your team's AI Gateway. |
+| `OPENROUTER_API_KEY` | Sends the traveler's texts through [OpenRouter](https://openrouter.ai). Postcards still use AI Gateway. |
 
 Photon fills in `PHOTON_PROJECT_ID`, `PHOTON_API_KEY`, `PHOTON_API_URL`, `PHOTON_WEBHOOK_SECRET` and `PHOTON_ALLOWED_USERS` for you.
 
