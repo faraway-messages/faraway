@@ -3,7 +3,7 @@
   "specVersion": 1,
   "compatibilityDate": "2026-10-13",
   "name": "faraway",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "title": "Faraway",
   "description": "A tiny traveler wanders a world you choose and texts you from the road in real time. Pack their bag, name the world, then wait for news over iMessage.",
   "icon": "./icon.svg",
@@ -17,6 +17,7 @@
   "channels": [{ "type": "imessage", "lines": ["shared", "dedicated"], "defaultLine": "shared" }],
   "delivery": {
     "type": "webhook",
+    "apiVersion": "2026-07-01",
     "path": "/photon/webhook",
     "signature": "standard-webhooks",
   },
